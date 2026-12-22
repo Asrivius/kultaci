@@ -156,10 +156,10 @@ const SFX: Record<SfxId, Recipe> = {
   },
   poison: (v, t, p) => {
     for (let i = 0; i < 4; i++) {
-      const f = rand(180, 340) * p;
-      v.tone({ at: t + i * 0.06 + rand(0, 0.02), dur: 0.07, gain: 0.12, freq: f, freqEnd: f * 2.3 });
+      const f = rand(110, 200) * p;
+      v.tone({ at: t + i * 0.06 + rand(0, 0.02), dur: 0.09, gain: 0.12, freq: f, freqEnd: f * 1.3 });
     }
-    v.noise({ at: t, dur: 0.3, gain: 0.07, attack: 0.08, filter: 'bandpass', cutoff: 700, q: 2 });
+    v.noise({ at: t, dur: 0.38, gain: 0.16, attack: 0.08, filter: 'bandpass', cutoff: 1500, cutoffEnd: 500, q: 1.2 });
   },
   vortex: (v, t, p) => {
     v.tone({ at: t, dur: 0.75, gain: 0.14, attack: 0.3, type: 'sawtooth', freq: 55 * p, freqEnd: 130 * p, filter: 'lowpass', cutoff: 250, cutoffEnd: 900 });
@@ -203,9 +203,10 @@ const SFX: Record<SfxId, Recipe> = {
     v.tone({ at: t + 0.018, dur: 0.08, gain: 0.035, freq: f * 2 });
   },
   gold: (v, t, p) => {
-    v.tone({ at: t, dur: 0.09, gain: 0.05, type: 'square', freq: 1318 * p, filter: 'lowpass', cutoff: 5000 });
-    v.tone({ at: t + 0.055, dur: 0.22, gain: 0.05, type: 'square', freq: 1760 * p, filter: 'lowpass', cutoff: 5000 });
-    v.tone({ at: t + 0.055, dur: 0.25, gain: 0.05, type: 'triangle', freq: 2637 * p });
+    for (const [off, f] of [[0, 880], [0.055, 1175]] as const) {
+      v.tone({ at: t + off, dur: 0.12, gain: 0.07, type: 'triangle', freq: f * p });
+      v.noise({ at: t + off, dur: 0.05, gain: 0.09, filter: 'bandpass', cutoff: 2600 * p, q: 6 });
+    }
   },
   heal: (v, t) => notes(v, t, [74, 78, 81], 0.08, 0.35, 0.09, 'sine'),
   levelUp: (v, t) => {
@@ -221,10 +222,11 @@ const SFX: Record<SfxId, Recipe> = {
     v.tone({ at: t, dur: 0.07, gain: 0.09, type: 'triangle', freq: 520 * p });
   },
   chest: (v, t, p) => {
-    // Menteşe gıcırtısı ve ardından hazine çıngırtısı
+    // Menteşe gıcırtısı, tahta kapak ve ardından kısa bir sikke şıkırtısı
     v.tone({ at: t, dur: 0.35, gain: 0.3, attack: 0.08, type: 'sawtooth', freq: 85 * p, freqEnd: 150 * p, filter: 'bandpass', cutoff: 900, q: 5 });
     v.noise({ at: t + 0.28, dur: 0.14, gain: 0.2, filter: 'lowpass', cutoff: 600 });
-    notes(v, t + 0.34, [74, 81, 86, 89], 0.07, 0.4, 0.07, 'triangle', p);
+    v.tone({ at: t + 0.28, dur: 0.16, gain: 0.3, freq: 130 * p, freqEnd: 60 });
+    for (let i = 0; i < 5; i++) v.noise({ at: t + 0.42 + i * 0.05 + rand(0, 0.02), dur: 0.06, gain: 0.1, filter: 'bandpass', cutoff: rand(2200, 3400) * p, q: 9 });
   },
   elite: (v, t, p) => {
     for (const d of [-18, 14]) {

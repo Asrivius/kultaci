@@ -6,7 +6,7 @@ const root = new URL('../', import.meta.url);
 const out = await build({
   absWorkingDir: (await import('node:url')).fileURLToPath(root),
   entryPoints: ['src/main.ts'], bundle: true, minify: true, format: 'iife', target: 'es2022', charset: 'utf8',
-  outdir: 'out', write: false, legalComments: 'none',
+  outdir: 'out', write: false, legalComments: 'inline',
 });
 const text = (ext) => out.outputFiles.find((f) => f.path.endsWith(ext)).text;
 const js = text('.js').replaceAll('</script', '<\\/script');

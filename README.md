@@ -25,7 +25,7 @@ Karanlık ortaçağda geçen, tarayıcıda çalışan 3D mermi cehennemi ve haya
 | `src/ui/`, `src/i18n/` | Göstergeler, menüler, ikonlar; Türkçe ve İngilizce metinler |
 | `src/core/` | Ses, kayıt, girdi, rastgele sayı |
 | `tests/`, `scripts/` | Birim testleri; paketleme, tarayıcı testi, denge botu |
-| `docs/` | Plan ve raporlar |
+| `docs/` | Plan, kütüphane lisansı; `gorsel/` içinde duvar kâğıdı (oyunda kullanılmaz) |
 
 ## Geliştirmek
 - `npm install` (ilk sefer), sonra `npm run check`: tip denetimi, testler, paketleme, tarayıcı testi
