@@ -1,12 +1,16 @@
-// Oyunun sentez seslerini dinlenebilir WAV dosyalarına kaydeder (shots/ses/). Kullanım: node scripts/render-audio.mjs
+// Oyunun sentez seslerini dinlenebilir WAV dosyalarına kaydeder.
+// Kullanım: node scripts/render-audio.mjs [çıktı klasörü=shots/ses] [ses kaynağı=src/core/audio.ts] [yalnız kayıt adı, ör. efektler]
+// efektler.json: her efektin kayıttaki gerçek başlangıcı (saniye)
 import { build } from 'esbuild';
 import { chromium } from 'playwright-core';
 import { mkdir, writeFile } from 'node:fs/promises';
+import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
-await mkdir(`${root}shots/ses`, { recursive: true });
-const js = (await build({ absWorkingDir: root, entryPoints: ['src/core/audio.ts'], bundle: true, format: 'iife', globalName: 'A', write: false })).outputFiles[0].text;
+const out = resolve(root, process.argv[2] ?? 'shots/ses'), source = resolve(root, process.argv[3] ?? 'src/core/audio.ts'), only = process.argv[4];
+await mkdir(out, { recursive: true });
+const js = (await build({ absWorkingDir: root, entryPoints: [source], bundle: true, format: 'iife', globalName: 'A', write: false })).outputFiles[0].text;
 const SFX = ['shoot', 'arrow', 'throw', 'fire', 'explosion', 'ice', 'shatter', 'lightning', 'poison', 'vortex', 'swing', 'hit', 'crit', 'kill', 'hurt', 'dash', 'jump', 'xp', 'gold', 'heal', 'levelUp', 'select', 'hover', 'chest', 'elite', 'bossHorn', 'enemyShot', 'victory', 'defeat'];
 const browser = await chromium.launch({ channel: 'msedge', headless: true, args: ['--mute-audio', '--autoplay-policy=no-user-gesture-required'] });
 
@@ -34,7 +38,7 @@ async function record(name, seconds, script) {
     g.setVolumes(0.9, 0.8, 0.9);
     g.unlock();
     const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-    if (script === 'sfx') for (const id of SFX) { g.play(id); await wait(1500); }
+    if (script === 'sfx') { window.starts = {}; await wait(300); for (const id of SFX) { window.starts[id] = window.pcm.length * 4096 / window.rate; g.play(id); await wait(1500); } }
     else if (script === 'mix') {
       g.music('battle');
       const end = performance.now() + seconds * 1000;
@@ -51,11 +55,13 @@ async function record(name, seconds, script) {
     for (let i = 0; i < b.length; i += 32768) s += String.fromCharCode(...b.subarray(i, i + 32768));
     return btoa(s);
   }, { seconds, script, SFX });
-  await writeFile(`${root}shots/ses/${name}.wav`, Buffer.from(base64, 'base64'));
+  await writeFile(`${out}/${name}.wav`, Buffer.from(base64, 'base64'));
+  if (script === 'sfx') await writeFile(`${out}/${name}.json`, JSON.stringify(await page.evaluate(() => window.starts)));
   console.log(name, await page.evaluate(() => window.stats));
   await page.close();
 }
 // Kayıt gerçek zamanlıdır; sayfalar paralel çalışır
-await Promise.all([record('efektler', 0, 'sfx'), record('muzik-menu', 24, 'menu'), record('muzik-savas', 24, 'battle'), record('muzik-boss', 24, 'boss'), record('savas-karisik', 15, 'mix')]);
+const all = [['efektler', 0, 'sfx'], ['muzik-menu', 24, 'menu'], ['muzik-savas', 24, 'battle'], ['muzik-boss', 24, 'boss'], ['savas-karisik', 15, 'mix']];
+await Promise.all(all.filter(([name]) => !only || name === only).map((job) => record(...job)));
 await browser.close();
 console.log('Efekt sırası (1,5 saniyede bir):', SFX.join(', '));

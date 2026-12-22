@@ -92,6 +92,17 @@ async function menus() {
     return r;
   });
   check(Object.values(pad).every(Boolean), `oyun kolu: ${JSON.stringify(pad)}`);
+  await page.evaluate(() => { const g = window.__kt; if (g.mode === 'playing') { g.world.player.invulnT = 0; g.world.hurtPlayer(1e9); g.run(3); } });
+  await page.click('[data-act=menu]');
+  await page.click('[data-act=settings]');
+  const set = await page.evaluate(() => {
+    const g = window.__kt, p = navigator.getGamepads()[0], s = g.save.settings, before = { ...s };
+    const tap = (i) => { p.buttons[i] = { pressed: true, value: 1 }; g.run(0.02); p.buttons[i] = { pressed: false, value: 0 }; g.run(0.02); };
+    document.querySelector('[data-set=music]').focus(); tap(0);
+    document.querySelector('[data-set=shake]').focus(); tap(0);
+    return { music: g.save.settings.music !== before.music, shake: g.save.settings.shake !== before.shake };
+  });
+  check(set.music && set.shake, `kolla ayar değişmeli: ${JSON.stringify(set)}`);
   await page.close();
 }
 
@@ -140,15 +151,16 @@ async function speed() {
   const page = await open();
   await page.click('[data-act=play]');
   await page.click('.card');
-  await page.evaluate(() => { const w = window.__kt.world; w.time = 510; w.nextElite = 8; w.stats.maxHp = 5; w.stats.regen = 5; w.stats.armor = 5; w.recompute(); w.addWeapon('axe'); w.addWeapon('repeater'); });
-  await play(page, 8);
+  await page.evaluate(() => { const w = window.__kt.world; w.time = 552; w.nextElite = 8; w.stats.maxHp = 5; w.stats.regen = 5; w.stats.armor = 5; w.recompute(); w.addWeapon('axe'); w.addWeapon('repeater'); });
+  await play(page, 12);
+  const crowd = await page.evaluate(() => window.__kt.world.enemies.length);
   const fps = await page.evaluate(() => {
     const g = window.__kt, gl = g.view.renderer.getContext(), px = new Uint8Array(4), t = performance.now();
     let n = 0;
     while (performance.now() - t < 1500 && (g.mode === 'playing' || n === 0)) { g.run(1 / 60); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); n++; if (g.mode === 'choice') document.querySelector('.card:not(:disabled)')?.click(); }
     return n / ((performance.now() - t) / 1000);
   });
-  console.log(`en kalabalık an: saniyede ~${fps.toFixed(0)} kare`);
+  console.log(`en kalabalık an: saniyede ~${fps.toFixed(0)} kare, ${crowd} düşman`);
   check(fps > 60, `kare hızı düşük: ${fps.toFixed(0)}`);
   await page.close();
 }

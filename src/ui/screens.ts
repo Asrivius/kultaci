@@ -64,9 +64,20 @@ export class Screens {
       const next = at < 0 ? 0 : (at + (p.right ? 1 : -1) + items.length) % items.length;
       items[next]?.focus();
       this.act.sound('hover');
-    } else if (p.confirm) items[at]?.click();
+    } else if (p.confirm) this.padConfirm(items[at]);
     else if (p.back) this.press('Escape');
     else if (p.reroll) this.press('r');
+  }
+
+  /** Ayar kutuları tıklamayla değişmez: A seçimi sıradakine, çubuğu bir adım ileri alır; sondan başa döner */
+  private padConfirm(el: HTMLElement | undefined): void {
+    if (el instanceof HTMLSelectElement) el.selectedIndex = (el.selectedIndex + 1) % el.options.length;
+    else if (el instanceof HTMLInputElement) {
+      const min = Number(el.min), max = Number(el.max), value = Number(el.value);
+      el.value = String(value >= max ? min : Math.min(max, value + (max - min) / 10));
+    } else { el?.click(); return; }
+    this.act.sound('select');
+    el.dispatchEvent(new Event('input'));
   }
 
   close(): void { this.root.hidden = true; this.root.innerHTML = ''; this.keys = null; this.current = 'none'; }
