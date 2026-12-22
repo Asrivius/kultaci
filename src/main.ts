@@ -28,6 +28,9 @@ const hud = new Hud($('hud'), $('hurt'), strings());
 let mode: Mode = 'menu';
 let world = new World({ seed: 5, starter: 'handCrossbow' });
 let endT = 0;
+let banked = 0;
+let winCounted = false;
+let newRecord = false;
 /** Ekran görüntüsü testleri için: adres sonuna #test eklenince oyun dışarıdan sürülebilir */
 const test = location.hash.startsWith('#test');
 let botPlays = false;
@@ -72,14 +75,15 @@ function toMenu(): void {
   screens.home();
 }
 
-/** Oyun bitince ya da bırakılınca altın ve rekor yazılır */
+/** Altın ve rekoru yazar. Aynı oyun için yeniden çağrılırsa yalnızca aradaki farkı ekler. */
 function bank(): boolean {
   const b = save.best, record = world.time > b.time;
-  save.gold += world.gold;
+  save.gold += world.gold - banked;
+  banked = world.gold;
   b.time = Math.max(b.time, world.time);
   b.kills = Math.max(b.kills, world.kills);
   b.level = Math.max(b.level, world.level);
-  if (world.status === 'victory') b.wins++;
+  if (world.status === 'victory' && !winCounted) { b.wins++; winCounted = true; }
   writeSave(save);
   return record;
 }
@@ -87,6 +91,8 @@ function bank(): boolean {
 const screens = new Screens($('screen'), {
   start(weapon) {
     world = new World({ seed: test ? 11 : (Math.random() * 2 ** 32) >>> 0, starter: weapon, meta: save.meta });
+    banked = 0;
+    winCounted = false;
     view.load(world);
     hud.reset();
     hud.show(true);
@@ -181,12 +187,12 @@ function advance(dt: number): void {
     for (let i = 0; i < n; i++) { world.step(dt / n, i === 0 ? cmd : { ...cmd, jump: false, dash: false }); }
     drainEvents();
     hud.update(world, dt);
-    if (world.status !== 'playing') { endT = world.status === 'victory' ? 3 : 1.9; setMode('ending'); }
+    if (world.status !== 'playing') { endT = world.status === 'victory' ? 3 : 1.9; newRecord = bank(); setMode('ending'); }
     else if (world.pendingChests > 0 || world.pendingLevels > 0) resolvePending();
   } else if (mode === 'ending') {
     endT -= dt;
     hud.update(world, dt);
-    if (endT <= 0) { const record = bank(); setMode('over'); hud.show(false); screens.over(world, record); }
+    if (endT <= 0) { setMode('over'); hud.show(false); screens.over(world, newRecord); }
   } else if (mode === 'menu') {
     view.yaw += dt * 0.035;
     view.pitch = 0.2;
@@ -214,7 +220,13 @@ addEventListener('resize', () => view.resize());
 addEventListener('pointerdown', () => { audio.unlock(); });
 addEventListener('keydown', (e) => { audio.unlock(); if ((e.key === 'Escape' || e.key === 'p' || e.key === 'P') && mode === 'playing') { e.stopImmediatePropagation(); pause(); } }, true);
 canvas.addEventListener('click', () => { if (mode === 'playing' && !document.pointerLockElement) lockPointer(); });
-document.addEventListener('pointerlockchange', () => { if (!document.pointerLockElement) pause(); });
+document.addEventListener('pointerlockchange', () => {
+  if (!document.pointerLockElement) pause();
+  // Kilit geç gelip kart ekranına denk gelirse imleç kaybolmasın
+  else if (mode !== 'playing') document.exitPointerLock();
+});
+// Oyun ortasında pencere kapanırsa toplanan altın kaybolmasın
+addEventListener('pagehide', () => { if (mode === 'playing' || mode === 'choice' || mode === 'paused') bank(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) { pause(); audio.suspend(); } else audio.resume(); });
 
 applySettings();

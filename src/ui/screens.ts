@@ -70,7 +70,7 @@ export class Screens {
     const s = this.strings();
     const pick = (i: number): void => { const id = STARTER_WEAPONS[i]; if (id) this.act.start(id); };
     this.open('starters', 'dim', `<div class="stack"><div class="center"><h2>${s.chooseStart}</h2><p class="muted">${s.chooseStartHint}</p></div>
-      <div class="cards">${STARTER_WEAPONS.map((id, i) => this.card({ cls: '', tag: s.group[WEAPONS[id].group], iconHtml: icon(id, 84), name: s.weapon[id][0], text: s.weapon[id][1], gains: [] }, i)).join('')}</div>
+      <div class="cards">${STARTER_WEAPONS.map((id, i) => this.card({ cls: 'new', tag: s.group[WEAPONS[id].group], iconHtml: icon(id, 84), name: s.weapon[id][0], text: s.weapon[id][1], gains: this.gains(id, 1) }, i)).join('')}</div>
       <button data-act="back">${s.back}</button></div>`, { pick: (el) => pick(Number(el.dataset['i'])), back: () => this.home() },
     (k) => { if (k === 'Escape') this.home(); else pick(Number(k) - 1); });
   }
@@ -78,7 +78,7 @@ export class Screens {
   /** Silah kartında eski ve yeni değerin farkını gösterir */
   private gains(id: WeaponId, level: number): string[] {
     const s = this.strings(), now = WEAPONS[id].levels[level - 1]!, old = WEAPONS[id].levels[level - 2];
-    if (!old) return [];
+    if (!old) return [`${s.field.damage} ${this.n(now.damage)}`, `${s.field.cooldown} ${this.n(now.cooldown)} ${s.seconds}`];
     const list: string[] = [];
     const fields: (keyof Strings['field'] & keyof WeaponLevel)[] = ['damage', 'count', 'cooldown', 'area', 'pierce', 'duration'];
     for (const f of fields) if (now[f] !== old[f]) list.push(`${s.field[f]} ${this.n(old[f])} → ${this.n(now[f])}`);

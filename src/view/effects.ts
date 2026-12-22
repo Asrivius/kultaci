@@ -152,7 +152,13 @@ export class GroundFx {
   private take(): GroundDisc | null {
     const free = this.discs.find((d) => !d.busy);
     if (free) return free;
-    if (this.discs.length >= 90) return null;
+    if (this.discs.length >= 90) {
+      // Havuz doluysa en eski geçici iz bırakılır: tehlike uyarısı asla çizilmeden kalmasın
+      const oldest = this.timed.shift();
+      if (!oldest) return null;
+      oldest.disc.release();
+      return oldest.disc;
+    }
     const d = new GroundDisc();
     this.discs.push(d);
     this.group.add(d.mesh);
@@ -286,7 +292,7 @@ export class Overlay {
       if (this.v.z > 1) continue;
       const k = n.t / 0.75, pop = n.crit ? 1.35 - Math.min(1, n.t * 7) * 0.35 : 1;
       c.globalAlpha = k > 0.55 ? (1 - k) / 0.45 : 1;
-      c.font = `700 ${(n.crit ? 25 : 16) * pop}px ${this.font}`;
+      c.font = `700 ${(n.crit ? 27 : 18) * pop}px ${this.font}`;
       const sx = (this.v.x * 0.5 + 0.5) * w + n.ox, sy = (-this.v.y * 0.5 + 0.5) * h - k * 38;
       c.lineWidth = 4;
       c.strokeStyle = 'rgba(12,8,10,.85)';

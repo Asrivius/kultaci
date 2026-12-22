@@ -14,7 +14,7 @@ export interface Strings {
   time: string; kills: string; gold: string; reached: string; best: string; damageByWeapon: string; weapons: string; traits: string;
   boss: string; bossWarn: string; elite: string; lowQuality: string;
   master: string; music: string; sfx: string; sensitivity: string; quality: string; high: string; low: string; shake: string; numbers: string; language: string; on: string; off: string;
-  buy: string; full: string; upgradesHint: string;
+  seconds: string; buy: string; full: string; upgradesHint: string;
   howToRows: [keys: string, text: string][];
   howToTips: string[];
   healCard: [string, string]; goldCard: [string, string];
@@ -37,7 +37,7 @@ const tr: Strings = {
   time: 'Süre', kills: 'Öldürülen', gold: 'Altın', reached: 'Seviye', best: 'Rekor', damageByWeapon: 'Silahların verdiği hasar', weapons: 'Silahlar', traits: 'Özellikler',
   boss: 'Kül Kralı', bossWarn: 'Kül Kralı geldi', elite: 'Güçlü bir düşman yaklaşıyor', lowQuality: 'Akıcılık için görüntü kalitesi düşürüldü',
   master: 'Ana ses', music: 'Müzik', sfx: 'Efektler', sensitivity: 'Fare hassasiyeti', quality: 'Görüntü kalitesi', high: 'Yüksek', low: 'Düşük', shake: 'Ekran sarsıntısı', numbers: 'Hasar sayıları', language: 'Dil', on: 'Açık', off: 'Kapalı',
-  buy: 'Satın al', full: 'Tamamlandı', upgradesHint: 'Bu güçler her oyunda seninle gelir.',
+  seconds: 'sn', buy: 'Satın al', full: 'Tamamlandı', upgradesHint: 'Bu güçler her oyunda seninle gelir.',
   howToRows: [['W A S D', 'Yürü'], ['Fare', 'Kamerayı çevir'], ['Shift / sağ tık', 'İleri atıl: o an hasar almazsın'], ['Boşluk', 'Zıpla: mermilerin üstünden geç'], ['1 2 3', 'Seviye kartı seç'], ['Esc', 'Duraklat']],
   howToTips: ['Silahların kendiliğinden ateş eder, sen konumunu seç.', 'Her düşman XP kristali bırakır.', 'Altın ışıklı düşmanlar sandık düşürür.', 'Işık sütunu çıkan sunakta 3 saniye bekle, kısa süreli kutsama al.', 'Elementleri birleştir: soğuk + şimşek buz patlaması, zehir + ateş zehir patlaması, yanma + buz sersemleten buhar yapar.'],
   healCard: ['Şifa', 'Canının %40’ını geri verir.'], goldCard: ['Kese', 'altın kazandırır.'],
@@ -83,7 +83,7 @@ const en: Strings = {
   time: 'Time', kills: 'Kills', gold: 'Gold', reached: 'Level', best: 'Best', damageByWeapon: 'Damage by weapon', weapons: 'Weapons', traits: 'Traits',
   boss: 'The Ash King', bossWarn: 'The Ash King has come', elite: 'A powerful foe approaches', lowQuality: 'Graphics quality lowered for smoothness',
   master: 'Master volume', music: 'Music', sfx: 'Effects', sensitivity: 'Mouse sensitivity', quality: 'Graphics quality', high: 'High', low: 'Low', shake: 'Screen shake', numbers: 'Damage numbers', language: 'Language', on: 'On', off: 'Off',
-  buy: 'Buy', full: 'Complete', upgradesHint: 'These powers join you in every run.',
+  seconds: 's', buy: 'Buy', full: 'Complete', upgradesHint: 'These powers join you in every run.',
   howToRows: [['W A S D', 'Move'], ['Mouse', 'Turn the camera'], ['Shift / right click', 'Dash: no damage while dashing'], ['Space', 'Jump over projectiles'], ['1 2 3', 'Pick a level card'], ['Esc', 'Pause']],
   howToTips: ['Weapons fire on their own, you choose where to stand.', 'Every enemy drops an XP crystal.', 'Golden foes drop chests.', 'Stand 3 seconds at a shrine with a light beam for a short blessing.', 'Combine elements: cold + lightning shatters, poison + fire explodes, burning + ice makes stunning steam.'],
   healCard: ['Healing', 'Restores 40% of your health.'], goldCard: ['Purse', 'gold gained.'],

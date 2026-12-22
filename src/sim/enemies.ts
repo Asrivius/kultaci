@@ -76,7 +76,7 @@ function think(w: World, e: Enemy, dist: number, nx: number, nz: number, dt: num
       if (e.stateT <= 0 && dist < 4.6) {
         e.state = 'windup';
         e.stateT = 0.95;
-        w.addHazard(e.x + nx * 2.4, e.z + nz * 2.4, e.elite ? 5 : 3.6, 0.9, e.damage * 1.2);
+        w.addHazard(e.x + nx * 2.4, e.z + nz * 2.4, e.elite ? 5 : 3.6, 0.9, e.damage * 1.2, e);
         return go(0);
       }
       return go(1);

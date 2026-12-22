@@ -62,9 +62,12 @@ export class Hud {
     this.scale('hpLag', hp);
     this.html('hpText', `${Math.ceil(p.hp)} / ${Math.round(d.maxHp)}`);
     const charge = p.dashRechargeT / PLAYER_BASE.dashRecharge;
-    this.html('dashes', icon('dash', 24) + Array.from({ length: d.dashMax }, (_, i) =>
-      `<em><i style="transform:scaleX(${i < p.dashCharges ? 1 : i === p.dashCharges ? charge.toFixed(2) : 0})"></i></em>`).join(''));
-    this.html('slots', Array.from({ length: MAX_WEAPON_SLOTS }, (_, i) => {
+    this.html('dashes', icon('dash', 24) + '<em><i></i></em>'.repeat(d.dashMax) + '<kbd>Shift</kbd>');
+    const bars = this.el['dashes']!.getElementsByTagName('i');
+    for (let i = 0; i < bars.length; i++) bars[i]!.style.transform = `scaleX(${i < p.dashCharges ? 1 : i === p.dashCharges ? charge.toFixed(2) : 0})`;
+    const loadout = w.weapons.map((s) => s.id + s.level).join();
+    if (this.last.get('loadout') !== loadout) this.last.set('loadout', loadout).delete('slots');
+    if (!this.last.has('slots')) this.html('slots', Array.from({ length: MAX_WEAPON_SLOTS }, (_, i) => {
       const s = w.weapons[i];
       return s ? `<div class="slot on">${icon(s.id, 42)}${pips(s.level, MAX_WEAPON_LEVEL)}</div>` : '<div class="slot"></div>';
     }).join(''));

@@ -68,7 +68,7 @@ export function updateBoss(w: World, e: Enemy, dist: number, nx: number, nz: num
       return { sx: nx * e.speed * 0.5, sz: nz * e.speed * 0.5 };
     case 'slam': {
       // Yere vurmadan önce hedefin üstüne atılır
-      if (m.t < 0.55 && m.tick !== 99) { m.tick = 99; ring(w, e.x, e.z, 16 + phase * 4, 10, dmg, m.angle, true); shot(); }
+      if (m.t < 0.55 && m.tick !== Infinity) { m.tick = Infinity; ring(w, e.x, e.z, 16 + phase * 4, 10, dmg, m.angle, true); shot(); }
       const k = m.t > 0.6 && dist > 3 ? 13 : 0;
       return { sx: nx * k, sz: nz * k };
     }

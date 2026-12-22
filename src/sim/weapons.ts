@@ -168,7 +168,7 @@ function updateOrbit(w: World, slot: WeaponSlot, lv: WeaponLevel, dt: number): v
     const x = p.x + Math.sin(a) * r, z = p.z + Math.cos(a) * r;
     w.enemyGrid.query(x, z, 3, (e) => {
       if (e.dead || e.orbitT > 0 || (e.x - x) ** 2 + (e.z - z) ** 2 > (e.radius + 0.9) ** 2) return;
-      e.orbitT = lv.cooldown;
+      e.orbitT = lv.cooldown / (1 + w.derived.haste);
       const d = Math.hypot(e.x - p.x, e.z - p.z) || 1;
       w.damageEnemy(e, lv.damage, 'physical', slot.id, ((e.x - p.x) / d) * 6, ((e.z - p.z) / d) * 6);
     });
@@ -178,7 +178,7 @@ function updateOrbit(w: World, slot: WeaponSlot, lv: WeaponLevel, dt: number): v
 function landShot(w: World, s: Shot): void {
   s.dead = true;
   const y = heightAt(s.x, s.z);
-  if (s.kind === 'keg') w.explode(s.x, s.z, s.area, s.damage, 'fire', s.weapon, 13, (e) => w.applyBurn(e, s.damage * 0.12, s.duration));
+  if (s.kind === 'keg') w.explode(s.x, s.z, s.area, s.damage, 'fire', s.weapon, 13, (e) => w.applyBurn(e, s.damage * 0.12, s.duration, s.weapon));
   else w.zones.push({ kind: s.kind === 'flask' ? 'poison' : 'vortex', x: s.x, y, z: s.z, r: s.area, t: 0, life: s.duration, tickT: 0, damage: s.damage });
 }
 
@@ -234,7 +234,7 @@ function updateShots(w: World, dt: number): void {
       s.hits.set(e.id, s.age);
       if (s.kind === 'fireball') {
         s.dead = true;
-        w.explode(s.x, s.z, s.area, s.damage, 'fire', s.weapon, 5, (o) => w.applyBurn(o, s.damage * 0.18, s.duration));
+        w.explode(s.x, s.z, s.area, s.damage, 'fire', s.weapon, 5, (o) => w.applyBurn(o, s.damage * 0.18, s.duration, s.weapon));
         return true;
       }
       const push = s.kind === 'arrow' ? 8 : s.kind === 'dart' ? 1.4 : 3.5;
@@ -275,7 +275,7 @@ function updateAreas(w: World, dt: number): void {
         if (tick) w.damageEnemy(e, z.damage, 'shadow', 'darkVortex');
       } else if (tick) {
         w.damageEnemy(e, z.damage, 'poison', 'poisonCloud');
-        if (!e.dead) w.applyPoison(e, z.damage * 0.7, 2.5);
+        if (!e.dead) w.applyPoison(e, z.damage * 0.7, 2.5, 'poisonCloud');
       }
     });
     if (z.t >= z.life) {

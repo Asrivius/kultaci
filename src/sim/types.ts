@@ -54,8 +54,8 @@ export interface Enemy {
   stateT: number;
   dirX: number; dirZ: number;
   attackT: number;
-  burnT: number; burnDps: number;
-  poisonT: number; poisonDps: number;
+  burnT: number; burnDps: number; burnWeapon: WeaponId | null;
+  poisonT: number; poisonDps: number; poisonWeapon: WeaponId | null;
   chillT: number; chillStacks: number;
   frozenT: number;
   stunT: number;
@@ -112,7 +112,7 @@ export interface Zone {
 export interface Nova { x: number; y: number; z: number; r: number; maxR: number; speed: number; damage: number; duration: number; hits: Set<number> }
 
 /** Yerde önceden işaretlenen, süresi dolunca patlayan tehlike */
-export interface Hazard { x: number; y: number; z: number; r: number; t: number; delay: number; damage: number }
+export interface Hazard { owner: Enemy | null; x: number; y: number; z: number; r: number; t: number; delay: number; damage: number }
 
 export type PickupKind = 'xp' | 'gold' | 'heal' | 'magnet' | 'chest';
 export interface Pickup {

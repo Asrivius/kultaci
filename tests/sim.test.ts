@@ -237,3 +237,69 @@ test('bot uzun oyun: sayılar bozulmaz, kimse alandan çıkmaz, aynı tohum ayn�
   assert.ok(a.kills > 50, `leş ${a.kills}`);
   assert.deepEqual([a.kills, a.level, a.time], [b.kills, b.level, b.time]);
 });
+
+test('boss yere vuruşta tek mermi halkası atar', () => {
+  const w = arena();
+  const boss = w.spawnEnemy('boss', 0, 25);
+  boss.spawnT = 0;
+  w.boss = boss;
+  w.bossSpawned = true;
+  w.bossMove = { name: 'slam', t: 1.7, tick: 0.25, angle: 0, n: 0 };
+  run(w, 1.6);
+  assert.equal(w.bullets.length, 16);
+});
+
+test('Buz Halkası ilk seviyede de üst üste gelince dondurur', () => {
+  const w = arena('frostRing', true);
+  w.stats.crit = 0;
+  const e = dummy(w, 0, 3);
+  let frozen = false;
+  for (let i = 0; i < 10 / DT; i++) { w.spawnBudget = -99; w.step(DT, idle); frozen ||= e.frozenT > 0; }
+  assert.ok(frozen);
+});
+
+test('saldırı hızı Dönen Kılıçlar’ın son seviyesinde de hasarı artırır', () => {
+  const total = (haste: number): number => {
+    const w = arena('orbitSwords', true);
+    w.weapons[0]!.level = 5; w.stats.haste = haste; w.recompute();
+    dummy(w, 0, 5.5);
+    run(w, 20);
+    return w.weapons[0]!.total;
+  };
+  assert.ok(total(5) > total(0) * 1.2, `${total(0)} → ${total(5)}`);
+});
+
+test('altın artışı küçük keselerde de birikir', () => {
+  const w = new World({ seed: 1, starter: 'fireball', meta: { maxHp: 0, armor: 0, power: 0, speed: 0, magnet: 0, xp: 0, gold: 1, reroll: 0 } });
+  for (let i = 0; i < 20; i++) w.gainGold(1);
+  assert.equal(w.gold, 22);
+});
+
+test('oyuncu öldüyse aynı anda boss ölse bile zafer sayılmaz', () => {
+  const w = arena();
+  const boss = w.spawnEnemy('boss', 10, 0);
+  w.player.invulnT = 0;
+  w.hurtPlayer(1e9);
+  w.damageEnemy(boss, 1e9, 'physical', null);
+  assert.equal(w.status, 'defeat');
+});
+
+test('yanma hasarı silahın toplamına yazılır', () => {
+  const w = arena('fireball', true);
+  const e = dummy(w, 5, 0);
+  w.applyBurn(e, 10, 2, 'fireball');
+  w.weapons[0]!.timer = 99;
+  run(w, 2.2);
+  assert.ok(w.weapons[0]!.total >= 10, String(w.weapons[0]!.total));
+});
+
+test('hazırlık sırasında ölen trolün darbesi iptal olur', () => {
+  const w = arena();
+  const troll = w.spawnEnemy('troll', 0, 3);
+  troll.spawnT = 0; troll.stateT = 0;
+  run(w, 0.3);
+  assert.equal(w.hazards.length, 1);
+  w.damageEnemy(troll, 1e9, 'physical', null);
+  run(w, 0.05);
+  assert.equal(w.hazards.length, 0);
+});

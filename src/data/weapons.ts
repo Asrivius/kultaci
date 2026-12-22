@@ -45,7 +45,7 @@ export const WEAPONS: Record<WeaponId, WeaponDef> = {
   },
   frostRing: {
     id: 'frostRing', group: 'element', element: 'ice', range: 9,
-    levels: rows([24, 2.5, 1, 6.4, 16, 0, 2], [34, 2.3, 1, 7.2, 16, 0, 2.2], [46, 2.1, 1, 8, 17, 0, 2.5], [62, 1.9, 1, 9, 18, 0, 2.8], [84, 1.6, 1, 10.4, 20, 0, 3.2]),
+    levels: rows([24, 2.5, 1, 6.4, 16, 0, 3], [34, 2.3, 1, 7.2, 16, 0, 3], [46, 2.1, 1, 8, 17, 0, 3], [62, 1.9, 1, 9, 18, 0, 3], [84, 1.6, 1, 10.4, 20, 0, 3.2]),
   },
   chainLightning: {
     id: 'chainLightning', group: 'element', element: 'lightning', range: 20,

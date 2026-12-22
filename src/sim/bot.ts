@@ -49,7 +49,7 @@ export function botPick(w: World, cards: readonly Choice[]): Choice {
 }
 
 /** Bekleyen sandık ve seviye kartlarını botun kararıyla tüketir */
-export function botResolve(w: World): void {
+export function botResolve(w: World, randomPick = false): void {
   while (w.pendingChests > 0) w.openChest();
-  while (w.pendingLevels > 0) { w.pendingLevels--; w.applyChoice(botPick(w, w.rollCards())); }
+  while (w.pendingLevels > 0) { w.pendingLevels--; const cards = w.rollCards(); w.applyChoice(randomPick ? w.rng.pick(cards) : botPick(w, cards)); }
 }

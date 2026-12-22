@@ -27,6 +27,7 @@ export const STATS: Record<StatId, StatDef> = {
 export const PLAYER_BASE = {
   maxHp: 100,
   armor: 0,
+  regen: 0.3,
   speed: 8.2,
   dashCharges: 1,
   dashRecharge: 3.2,

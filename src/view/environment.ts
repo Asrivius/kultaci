@@ -213,7 +213,7 @@ export class Environment {
       if (!f) { l.intensity = 0; return; }
       l.position.set(f.x, heightAt(f.x, f.z) + 2.8, f.z);
       const d = Math.hypot(f.x - px, f.z - pz);
-      l.intensity = 36 * (0.9 + 0.1 * Math.sin(time * 13 + i * 3)) * THREE.MathUtils.clamp((46 - d) / 14, 0, 1);
+      l.intensity = 30 * (0.9 + 0.1 * Math.sin(time * 13 + i * 3)) * THREE.MathUtils.clamp((46 - d) / 14, 0, 1);
     });
     this.shrines.forEach((s, i) => { ((this.beams[i]!.material as THREE.ShaderMaterial).uniforms['k']!).value = s.cooldown > 0 ? 0 : 0.8 + 0.2 * Math.sin(time * 2 + i) + s.charge * 0.5; });
   }

@@ -135,8 +135,10 @@ function boss(): THREE.BufferGeometry {
   const s = new Sculpt(), plate = 0x25242b, edge = 0x4b4854, hot = C.ember;
   s.cyl(0.95, 0.68, 1.35, 8, plate, { pos: [0, 2.75, 0] });
   s.cyl(0.72, 0.95, 0.55, 8, edge, { pos: [0, 1.9, 0] });
-  s.box(0.1, 1, 0.1, hot, { pos: [0, 2.75, 0.86], rot: [0.1, 0, 0.2], glow: 2.6 });
-  s.box(0.7, 0.08, 0.1, hot, { pos: [0, 2.95, 0.88], rot: [0, 0, -0.3], glow: 2.6 });
+  // Göğüs zırhında köz sızan çatlaklar
+  s.box(0.09, 0.62, 0.1, hot, { pos: [-0.12, 3.02, 0.9], rot: [0.1, 0, 0.55], glow: 2.2 });
+  s.box(0.08, 0.5, 0.1, hot, { pos: [-0.16, 2.56, 0.84], rot: [0.1, 0, -0.35], glow: 2 });
+  s.box(0.06, 0.4, 0.1, hot, { pos: [0.3, 3.18, 0.88], rot: [0.1, 0, -0.9], glow: 1.8 });
   for (let i = 0; i < 9; i++) {
     const a = ((i - 4) / 4) * 1.5 + PI;
     s.cone(0.34, 2.9, 4, i % 2 ? 0x3a1614 : 0x2a1012, { pos: [Math.sin(a) * 0.95, 1.75, Math.cos(a) * 0.8], rot: [0.14, a, 0], limb: [3.2, 0.12, i] });

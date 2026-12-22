@@ -1,4 +1,4 @@
-// Denge ölçümü: botla çok sayıda oyunu paralel oynatır. Kullanım: npm run balance -- <oyun sayısı>
+// Denge ölçümü: botla çok sayıda oyunu paralel oynatır. Kullanım: npm run balance -- <oyun sayısı> [acemi]
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
 import { availableParallelism } from 'node:os';
 import { World } from '../src/sim/world.ts';
@@ -8,15 +8,21 @@ import type { WeaponId } from '../src/data/weapons.ts';
 
 interface Result { i: number; line: string; win: boolean; time: number; bossTime: number; dps: [WeaponId, number][] }
 
+/** Acemi: saniyede üç kez karar verir, dash atmaz, kartı rastgele seçer */
+const novice = isMainThread ? process.argv[3] === 'acemi' : (workerData as { novice: boolean }).novice;
+
 function play(i: number): Result {
   const w = new World({ seed: 1000 + i, starter: STARTER_WEAPONS[i % 3]! });
   const levels: number[] = [];
   const held = new Map<WeaponId, number>();
   let bossAt = 0, peak = 0;
-  while (w.status === 'playing' && w.time < 900) {
-    w.step(1 / 60, botInput(w));
+  let cmd = botInput(w);
+  for (let n = 0; w.status === 'playing' && w.time < 900; n++) {
+    if (!novice) cmd = botInput(w);
+    else if (n % 20 === 0) cmd = { ...botInput(w), dash: false };
+    w.step(1 / 60, cmd);
     w.events.length = 0;
-    botResolve(w);
+    botResolve(w, novice);
     for (const s of w.weapons) if (!held.has(s.id)) held.set(s.id, w.time);
     if (w.time >= levels.length * 120 + 120) levels.push(w.level);
     if (w.bossSpawned && !bossAt) bossAt = w.time;
@@ -28,14 +34,14 @@ function play(i: number): Result {
 }
 
 if (!isMainThread) {
-  for (const i of workerData as number[]) parentPort!.postMessage(play(i));
+  for (const i of (workerData as { jobs: number[] }).jobs) parentPort!.postMessage(play(i));
 } else {
   const runs = Number(process.argv[2] ?? 24);
   const workers = Math.min(runs, Math.max(1, Math.floor(availableParallelism() / 2)));
   const results: Result[] = [];
   await Promise.all(Array.from({ length: workers }, (_, k) => new Promise<void>((resolve, reject) => {
     const jobs = Array.from({ length: runs }, (__, i) => i).filter((i) => i % workers === k);
-    new Worker(new URL(import.meta.url), { workerData: jobs })
+    new Worker(new URL(import.meta.url), { workerData: { jobs, novice } })
       .on('message', (r: Result) => results.push(r)).on('error', reject).on('exit', () => resolve());
   })));
   results.sort((a, b) => a.i - b.i);
@@ -44,6 +50,6 @@ if (!isMainThread) {
   for (const r of results) for (const [id, dps] of r.dps) share.set(id, [...(share.get(id) ?? []), dps]);
   const avg = (l: number[]): number => l.reduce((a, b) => a + b, 0) / Math.max(1, l.length);
   const wins = results.filter((r) => r.win);
-  console.log(`\nKazanma: ${wins.length}/${runs}  ortalama süre: ${avg(results.map((r) => r.time)).toFixed(0)}s  boss süresi: ${avg(wins.map((r) => r.bossTime)).toFixed(0)}s\nSilah başına ortalama DPS:`);
+  console.log(`\nKazanma: ${wins.length}/${runs}  ortalama süre: ${avg(results.map((r) => r.time)).toFixed(0)}s  süreler: ${results.map((r) => Math.round(r.time)).sort((a, b) => a - b).join(' ')}  boss süresi: ${avg(wins.map((r) => r.bossTime)).toFixed(0)}s\nSilah başına ortalama DPS:`);
   for (const [id, l] of [...share].sort((a, b) => avg(b[1]) - avg(a[1]))) console.log(`  ${id.padEnd(15)} ${avg(l).toFixed(0).padStart(5)}  (${l.length} oyun)`);
 }

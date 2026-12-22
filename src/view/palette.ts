@@ -9,6 +9,6 @@ export const C = {
   fog: 0x3b3240, skyTop: 0x0d1226, skyMid: 0x3d2f4a, skyLow: 0xd8693a,
   moon: 0xa9bce8, sun: 0xffa566,
   fire: 0xff7a2f, ice: 0x8fd8ff, lightning: 0xffe37a, poison: 0x9bd64a, shadow: 0x9a6bff, physical: 0xf2ead8,
-  bulletCore: 0xfff1e8, bullet: 0xff2447, bulletHeavy: 0xff3fc0,
+  bulletCore: 0xfff1e8, bullet: 0xff2447, bulletHeavy: 0xb044ff,
   hazard: 0xff3b2f, xp1: 0x5fb8ff, xp2: 0x63e08a, xp3: 0xd77bff, heal: 0xe2433c,
 } as const;

@@ -37,9 +37,9 @@ export interface Phase {
 
 export const PHASES: readonly Phase[] = [
   { from: 0, crowd: 14, rate: 2, mix: { goblin: 1 } },
-  { from: 40, crowd: 28, rate: 3.5, mix: { goblin: 4, orc: 1 } },
-  { from: 90, crowd: 42, rate: 5, mix: { goblin: 4, orc: 2, wolf: 1 } },
-  { from: 150, crowd: 58, rate: 6.5, mix: { goblin: 3, orc: 3, wolf: 1.5, archer: 1 } },
+  { from: 45, crowd: 24, rate: 3, mix: { goblin: 4, orc: 1 } },
+  { from: 95, crowd: 36, rate: 4.5, mix: { goblin: 4, orc: 2, wolf: 1 } },
+  { from: 155, crowd: 52, rate: 6, mix: { goblin: 3, orc: 3, wolf: 1.5, archer: 1 } },
   { from: 225, crowd: 78, rate: 9, mix: { goblin: 3, orc: 3, wolf: 2, archer: 1.2, troll: 0.15 } },
   { from: 300, crowd: 92, rate: 11, mix: { goblin: 3, orc: 4, wolf: 2, archer: 1.3, troll: 0.25, wraith: 0.6 } },
   { from: 390, crowd: 120, rate: 15, mix: { goblin: 3, orc: 4, wolf: 3, archer: 1.4, troll: 0.4, wraith: 1 } },
@@ -47,7 +47,7 @@ export const PHASES: readonly Phase[] = [
   { from: 550, crowd: 200, rate: 26, mix: { goblin: 3, orc: 5, wolf: 4, archer: 1.6, troll: 0.8, wraith: 1.6 } },
 ];
 
-export const ELITE_TIMES: readonly number[] = [75, 150, 225, 300, 360, 420, 480, 540];
+export const ELITE_TIMES: readonly number[] = [90, 160, 230, 300, 360, 420, 480, 540];
 export const BOSS_TIME = 600;
 /** Boss savaşında yanında tutulan küçük kalabalık */
 export const BOSS_CROWD = 34;

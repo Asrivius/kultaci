@@ -55,6 +55,9 @@ async function menus() {
   const dash = await page.evaluate(() => { const g = window.__kt; g.run(0.05); const c = g.world.player.dashCharges; g.run(0.1); return c; });
   check(dash === 0, 'Shift atılma hakkını harcamalı');
   await shot(page, '06-baslangic');
+  // Kart ekranı açılıp kapansa da basılı tuş çalışmaya devam etmeli
+  const kept = await page.evaluate(() => { const g = window.__kt; g.world.gainXp(g.world.xpNeed - g.world.xp); g.run(0.05); const open = g.mode === 'choice'; document.querySelector('.card').click(); const z = g.world.player.z; g.run(0.5); return open && z - g.world.player.z > 2; });
+  check(kept, 'kart seçtikten sonra basılı W yürütmeye devam etmeli');
   await page.keyboard.up('w');
   await page.keyboard.press('Space');
   check(await page.evaluate(() => { window.__kt.run(0.15); return !window.__kt.world.player.grounded; }), 'Boşluk zıplatmalı');
@@ -110,13 +113,48 @@ async function battle(name, minute, weapons, extra) {
   await shot(page, name);
   console.log(name, JSON.stringify(r));
   check(r.kills > 5, `${name}: bot düşman öldürmeli`);
+  await page.close();
+}
+
+/** Kare hızı: başka sayfa çalışmazken, en kalabalık anda ölçülür */
+async function speed() {
+  const page = await open();
+  await page.click('[data-act=play]');
+  await page.click('.card');
+  await page.evaluate(() => { const w = window.__kt.world; w.time = 510; w.nextElite = 8; w.stats.maxHp = 5; w.stats.regen = 5; w.stats.armor = 5; w.recompute(); w.addWeapon('axe'); w.addWeapon('repeater'); });
+  await play(page, 8);
   const fps = await page.evaluate(() => {
     const g = window.__kt, gl = g.view.renderer.getContext(), px = new Uint8Array(4), t = performance.now();
     let n = 0;
     while (performance.now() - t < 1500 && (g.mode === 'playing' || n === 0)) { g.run(1 / 60); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); n++; if (g.mode === 'choice') document.querySelector('.card:not(:disabled)')?.click(); }
     return n / ((performance.now() - t) / 1000);
   });
-  console.log(`${name}: saniyede ~${fps.toFixed(0)} kare`);
+  console.log(`en kalabalık an: saniyede ~${fps.toFixed(0)} kare`);
+  check(fps > 60, `kare hızı düşük: ${fps.toFixed(0)}`);
+  await page.close();
+}
+
+/** Uzun deneme: baştan sona bir oyun ve art arda yeniden başlatmada bellek. `npm run smoke -- soak` */
+async function soak() {
+  const page = await open();
+  await page.click('[data-act=play]');
+  await page.click('.card');
+  let r;
+  for (let i = 0; i < 110; i++) { await page.evaluate(() => { const w = window.__kt.world; w.player.hp = w.derived.maxHp; }); r = await play(page, 8); if (r.mode === 'ending' || r.mode === 'over') break; }
+  console.log('tam oyun:', JSON.stringify(r));
+  await page.evaluate(() => window.__kt.run(4));
+  await shot(page, '30-tam-oyun');
+  check(await page.evaluate(() => window.__kt.mode) === 'over', 'tam oyun sonuç ekranıyla bitmeli');
+  const memory = [];
+  for (let i = 0; i < 5; i++) {
+    await page.click('[data-act=again]');
+    await page.click('.card');
+    await play(page, 3);
+    memory.push(await page.evaluate(() => { const m = window.__kt.view.renderer.info; return [m.memory.geometries, m.memory.textures, m.programs.length]; }));
+    await page.evaluate(() => { const g = window.__kt; while (g.mode === 'choice') (document.querySelector('.card:not(:disabled)') ?? document.querySelector('[data-act=done]')).click(); g.world.player.invulnT = 0; g.world.hurtPlayer(1e9); g.run(0.02); g.run(3); });
+  }
+  console.log('geometri/doku/program:', JSON.stringify(memory));
+  check(memory[4][0] - memory[1][0] < 12 && memory[4][1] - memory[1][1] < 3 && memory[4][2] - memory[1][2] < 3, `yeniden başlatmada bellek büyüyor ${JSON.stringify(memory)}`);
   await page.close();
 }
 
@@ -150,12 +188,13 @@ const jobs = {
   mid: () => battle('11-savas-orta', 5.2, ['chainLightning', 'poisonCloud', 'frostRing', 'axe', 'scythe']),
   late: () => battle('12-savas-gec', 8.5, ['darkVortex', 'powderKeg', 'repeater', 'boomerang', 'throwingKnife']),
   boss: bossFight,
+  speed,
+  soak,
 };
-// Kare hızı ölçümü birbirini etkilemesin diye menü ve boss paralel, savaşlar sırayla
-await Promise.all([
-  (async () => { for (const k of ['menus', 'boss', 'live']) if (!only || only === k) await jobs[k](); })(),
-  (async () => { for (const k of ['early', 'mid', 'late']) if (!only || only === k) await jobs[k](); })(),
-]).catch((e) => errors.push(e.message));
+const wanted = only ? [only] : Object.keys(jobs).filter((k) => k !== 'soak');
+const guard = (k) => jobs[k]().catch((e) => errors.push(`${k}: ${e.message}`));
+await Promise.all(wanted.filter((k) => k !== 'speed').map(guard));
+if (wanted.includes('speed')) await guard('speed');
 await browser.close();
 if (errors.length) { console.error(`\nHATA (${errors.length}):\n${[...new Set(errors)].slice(0, 15).join('\n')}`); process.exit(1); }
 console.log('Duman testi geçti.');

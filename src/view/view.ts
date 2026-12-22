@@ -66,6 +66,10 @@ export class View {
   private armKick = 0;
   private camY = 0;
   private emberT = 0;
+  private dawn = 0;
+  private readonly fogNight = new THREE.Color(C.fog);
+  private readonly fogDawn = new THREE.Color(0xc98a5e);
+  private readonly heroRing: Instances;
 
   constructor(canvas: HTMLCanvasElement, overlayCanvas: HTMLCanvasElement) {
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
@@ -76,7 +80,7 @@ export class View {
     this.overlay = new Overlay(overlayCanvas);
 
     this.scene.fog = new THREE.FogExp2(C.fog, 0.0115);
-    this.scene.add(new THREE.HemisphereLight(0x8f9bd0, 0x4a3a30, 1.5));
+    this.scene.add(new THREE.HemisphereLight(0x9aa6dc, 0x54443a, 1.8));
     this.moon = new THREE.DirectionalLight(C.moon, 2.4);
     this.moon.castShadow = true;
     this.moon.shadow.mapSize.set(2048, 2048);
@@ -107,10 +111,12 @@ export class View {
         gl_Position = projectionMatrix * mv; }`,
       fragmentShader: 'varying vec3 vN, vV, vC; uniform vec3 core; void main(){ float f = max(0.0, dot(normalize(vN), normalize(vV))); gl_FragColor = vec4(mix(vC * 1.25, core, smoothstep(0.8, 0.96, f)), 1.0); }',
     }), 720), false);
-    this.bulletGlow = add(new Instances(new THREE.CircleGeometry(1, 14).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.34, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }), 720), false);
+    this.bulletGlow = add(new Instances(new THREE.CircleGeometry(1, 14).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.26, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }), 720), false);
     COL.set(0xffffff);
     this.bulletMesh.mesh.setColorAt(0, COL);
     this.bulletGlow.mesh.setColorAt(0, COL);
+    // Kalabalıkta kahraman kaybolmasın: ayağının altında hep görünen ince halka
+    this.heroRing = add(new Instances(new THREE.RingGeometry(0.72, 0.84, 28).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffe2a8, transparent: true, opacity: 0.75, depthTest: false, depthWrite: false, fog: false }), 1), false);
     this.scene.add(this.particles.points, this.ground.group, this.lightning.mesh);
 
     const target = new THREE.WebGLRenderTarget(2, 2, { type: THREE.HalfFloatType, samples: 4 });
@@ -276,16 +282,24 @@ export class View {
     h.root.visible = this.hurtT <= 0 || Math.floor(this.time * 22) % 2 === 0;
     if (world.status === 'defeat') { h.root.visible = true; h.root.rotation.x = Math.max(-1.45, h.root.rotation.x - dt * 3.4); } else h.root.rotation.x = 0;
     if (dash) for (let i = 0; i < 3; i++) this.particles.emit(p.x + (Math.random() - 0.5) * 0.5, p.y + 0.3 + Math.random() * 1.4, p.z + (Math.random() - 0.5) * 0.5, 0, 0.6, 0, C.ember, 0.34, 0.35);
+    this.heroRing.begin();
+    this.heroRing.push(place(p.x, heightAt(p.x, p.z) + 0.08, p.z, 0, 0, 0, 1));
+    this.heroRing.end();
     this.heroLight.position.set(p.x, p.y + 4, p.z);
   }
 
   update(world: World, dt: number): void {
     this.time += dt;
+    // Zaferde karanlık dağılır, sis şafak rengine döner
+    this.dawn = world.status === 'victory' ? Math.min(1, this.dawn + dt * 0.9) : 0;
+    (this.scene.fog as THREE.FogExp2).color.lerpColors(this.fogNight, this.fogDawn, this.dawn);
+    this.renderer.toneMappingExposure = 1.25 + this.dawn * 0.75;
     const t = this.time, p = world.player, env = this.env!;
     this.animateHero(world, dt);
 
     for (const i of this.enemies.values()) i.begin();
     for (const e of world.enemies) {
+      if (e.dead) continue;
       this.drawEnemy(e, this.enemies.get(e.type)!);
       if (e.type === 'boss' && Math.random() < dt * 40) this.particles.emit(e.x + (Math.random() - 0.5) * 2.4, e.y + 1 + Math.random() * 4, e.z + (Math.random() - 0.5) * 2.4, 0, 1.6, 0, C.ember, 0.22, 1);
       if (e.elite && Math.random() < dt * 14) this.particles.emit(e.x + (Math.random() - 0.5) * e.radius * 2, e.y + Math.random() * e.height, e.z + (Math.random() - 0.5) * e.radius * 2, 0, 1.2, 0, C.gold, 0.22, 0.8);
@@ -328,7 +342,7 @@ export class View {
       const s = b.radius * (1.12 + 0.12 * Math.sin(t * 16 + b.x));
       COL.set(b.heavy ? C.bulletHeavy : C.bullet);
       this.bulletMesh.setColor(this.bulletMesh.push(place(b.x, b.y, b.z, 0, 0, 0, s)), COL);
-      this.bulletGlow.setColor(this.bulletGlow.push(place(b.x, b.y - 0.84, b.z, 0, 0, 0, b.radius * 1.5)), COL);
+      this.bulletGlow.setColor(this.bulletGlow.push(place(b.x, b.y - 0.84, b.z, 0, 0, 0, b.radius * 1.05)), COL);
     }
     this.bulletMesh.end();
     this.bulletGlow.end();

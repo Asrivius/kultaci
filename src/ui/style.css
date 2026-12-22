@@ -20,14 +20,14 @@ body * { font-variant-numeric: lining-nums tabular-nums !important; }
 /* --- Oyun içi göstergeler --- */
 #hud { position: fixed; inset: 0; pointer-events: none; text-shadow: 0 1px 3px #000, 0 0 8px rgba(0, 0, 0, .6); }
 #hud[hidden] { display: none; }
-.xpbar { position: absolute; inset: 0 0 auto 0; height: 12px; background: rgba(10, 8, 12, .8); border-bottom: 1px solid var(--line); }
+.xpbar { position: absolute; inset: 0 0 auto 0; height: 16px; background: rgba(10, 8, 12, .8); border-bottom: 1px solid var(--line); }
 .xpbar i { display: block; height: 100%; width: 100%; transform-origin: left; background: linear-gradient(#8fd0ff, #3a86cf); }
-.lvl { position: absolute; top: 18px; left: 20px; font: 700 22px var(--font-title); }
+.lvl { position: absolute; top: 24px; left: 20px; font: 700 22px var(--font-title); }
 .lvl small { font: 400 15px var(--font-body); color: var(--muted); margin-right: 6px; }
-.clock { position: absolute; top: 18px; left: 50%; transform: translateX(-50%); font: 700 34px/1 var(--font-title); }
-.counts { position: absolute; top: 20px; right: 20px; display: grid; gap: 6px; justify-items: end; font-weight: 700; font-size: 19px; }
+.clock { position: absolute; top: 24px; left: 50%; transform: translateX(-50%); font: 700 34px/1 var(--font-title); }
+.counts { position: absolute; top: 26px; right: 20px; display: grid; gap: 6px; justify-items: end; font-weight: 700; font-size: 19px; }
 .counts div { display: flex; align-items: center; gap: 8px; }
-.bossbar { position: absolute; top: 62px; left: 50%; transform: translateX(-50%); width: min(620px, 60vw); text-align: center; font: 700 20px var(--font-title); color: var(--gold); }
+.bossbar { position: absolute; top: 66px; left: 50%; transform: translateX(-50%); width: min(620px, 60vw); text-align: center; font: 700 20px var(--font-title); color: var(--gold); }
 .bossbar .track { margin-top: 4px; }
 .track { position: relative; height: 18px; background: rgba(12, 9, 12, .82); border: 1px solid var(--line); overflow: hidden; }
 .track i { position: absolute; inset: 0; transform-origin: left; background: linear-gradient(#e2574a, #9c2018); }
@@ -44,12 +44,12 @@ body * { font-variant-numeric: lining-nums tabular-nums !important; }
 .slot { width: 62px; height: 72px; background: rgba(20, 16, 20, .82); border: 1px solid var(--line-soft); display: grid; justify-items: center; align-content: center; gap: 4px; }
 .slot.on { border-color: var(--line); }
 .pips { display: flex; gap: 3px; }
-.pips i { width: 7px; height: 5px; background: #453a34; }
+.pips i { width: 8px; height: 6px; background: #51443c; }
 .pips i.on { background: var(--gold); }
-.toasts { position: absolute; top: 24%; left: 50%; transform: translateX(-50%); display: grid; justify-items: center; gap: 6px; }
+.toasts { position: absolute; top: 122px; left: 50%; transform: translateX(-50%); display: grid; justify-items: center; gap: 6px; }
 .toast { font: 700 27px var(--font-title); color: var(--gold); animation: toast 3s both; white-space: nowrap; }
 .toast small { display: block; text-align: center; font: 400 17px var(--font-body); color: var(--text); }
-.toast.danger { color: #ff6a4d; font-size: 34px; }
+.toast.danger { color: #ff6a4d; font-size: 32px; }
 @keyframes toast { 0% { opacity: 0; transform: translateY(10px); } 10%, 78% { opacity: 1; transform: none; } 100% { opacity: 0; } }
 
 /* --- Ekranlar --- */
@@ -85,6 +85,7 @@ button:disabled { opacity: .45; cursor: default; }
 .card .tag { color: var(--muted); font-size: 16px; }
 .card.new .tag { color: var(--accent); font-weight: 700; }
 .card .text { color: #d9cdb6; }
+.card.new ul { color: var(--text); font-weight: 400; margin-top: 8px; }
 .card ul { list-style: none; padding: 0; font-size: 16px; color: var(--good); font-weight: 700; }
 .card kbd { align-self: end; }
 kbd { font: 700 15px var(--font-body); border: 1px solid var(--line); padding: 2px 9px; background: #17120f; color: var(--text); }

@@ -67,6 +67,7 @@ export class World {
   nextElite = 0;
   bossSpawned = false;
   private nextId = 1;
+  private goldPart = 0;
 
   constructor(options: WorldOptions) {
     this.rng = new Rng(options.seed);
@@ -98,7 +99,7 @@ export class World {
       haste: s('haste'),
       magnet: PLAYER_BASE.magnet * (1 + s('magnet') + m.magnet * META.magnet.perLevel),
       crit: PLAYER_BASE.crit + s('crit'),
-      regen: s('regen'),
+      regen: PLAYER_BASE.regen + s('regen'),
       area: 1 + s('area'),
       xpGain: 1 + m.xp * META.xp.perLevel,
       goldGain: 1 + m.gold * META.gold.perLevel,
@@ -151,8 +152,9 @@ export class World {
       this.applyChoice(choice);
       result.push(choice);
     }
-    const bonus = Math.round(25 * this.derived.goldGain);
-    this.gold += bonus;
+    const before = this.gold;
+    this.gainGold(25);
+    const bonus = this.gold - before;
     result.push({ kind: 'gold', amount: bonus });
     return result;
   }
@@ -166,6 +168,14 @@ export class World {
       this.pendingLevels++;
       this.events.push({ t: 'levelUp' });
     }
+  }
+
+  /** Kesirli kazanç birikir; küçük keselerde de altın artışı kaybolmaz */
+  gainGold(amount: number): void {
+    this.goldPart += amount * this.derived.goldGain + 1e-9;
+    const whole = Math.floor(this.goldPart);
+    this.goldPart -= whole;
+    this.gold += whole;
   }
 
   heal(amount: number): void { this.player.hp = Math.min(this.derived.maxHp, this.player.hp + amount); }
@@ -338,8 +348,8 @@ export class World {
     });
   }
 
-  applyBurn(e: Enemy, dps: number, duration: number): void { e.burnDps = e.burnT > 0 ? Math.max(e.burnDps, dps) : dps; e.burnT = Math.max(e.burnT, duration); }
-  applyPoison(e: Enemy, dps: number, duration: number): void { e.poisonDps = e.poisonT > 0 ? Math.max(e.poisonDps, dps) : dps; e.poisonT = Math.max(e.poisonT, duration); }
+  applyBurn(e: Enemy, dps: number, duration: number, weapon: WeaponId | null = null): void { e.burnWeapon = weapon; e.burnDps = e.burnT > 0 ? Math.max(e.burnDps, dps) : dps; e.burnT = Math.max(e.burnT, duration); }
+  applyPoison(e: Enemy, dps: number, duration: number, weapon: WeaponId | null = null): void { e.poisonWeapon = weapon; e.poisonDps = e.poisonT > 0 ? Math.max(e.poisonDps, dps) : dps; e.poisonT = Math.max(e.poisonT, duration); }
   applyChill(e: Enemy, duration: number): void {
     e.chillT = Math.max(e.chillT, duration);
     if (e.type === 'boss' || e.frozenT > 0) return;
@@ -361,8 +371,8 @@ export class World {
       if (e.dotT < 0.5) continue;
       e.dotT -= 0.5;
       const power = this.derived.power;
-      if (e.burnT > 0) this.damageEnemy(e, e.burnDps * 0.5 * power, 'fire', null, 0, 0, true);
-      if (!e.dead && e.poisonT > 0) this.damageEnemy(e, e.poisonDps * 0.5 * power, 'poison', null, 0, 0, true);
+      if (e.burnT > 0) this.damageEnemy(e, e.burnDps * 0.5 * power, 'fire', e.burnWeapon, 0, 0, true);
+      if (!e.dead && e.poisonT > 0) this.damageEnemy(e, e.poisonDps * 0.5 * power, 'poison', e.poisonWeapon, 0, 0, true);
       if (e.poisonT <= 0) e.poisonDps = 0;
       if (e.burnT <= 0) e.burnDps = 0;
     }
@@ -374,8 +384,13 @@ export class World {
     this.events.push({ t: 'kill', x: e.x, y: e.y, z: e.z, facing: e.facing, type: e.type, elite: e.elite });
     if (e.type === 'boss') {
       this.boss = null;
-      this.gold += Math.round(250 * this.derived.goldGain);
+      if (this.status !== 'playing') return;
+      this.gainGold(250);
       this.status = 'victory';
+      // Kral düşünce ordusu ve mermileri de dağılır
+      for (const o of this.enemies) if (!o.dead) { o.dead = true; this.events.push({ t: 'kill', x: o.x, y: o.y, z: o.z, facing: o.facing, type: o.type, elite: false }); }
+      this.bullets.length = 0;
+      this.hazards.length = 0;
       this.events.push({ t: 'victory' });
       return;
     }
@@ -384,8 +399,8 @@ export class World {
     if (e.elite) { this.drop('chest', e.x, e.z, 1); return; }
     const roll = this.rng.next();
     if (roll < 0.07) this.drop('gold', e.x, e.z, 1 + this.rng.int(3) + Math.floor(this.time / 150));
-    else if (roll < 0.079) this.drop('heal', e.x, e.z, 22);
-    else if (roll < 0.0815) this.drop('magnet', e.x, e.z, 1);
+    else if (roll < 0.083) this.drop('heal', e.x, e.z, 22);
+    else if (roll < 0.0855) this.drop('magnet', e.x, e.z, 1);
   }
 
   drop(kind: PickupKind, x: number, z: number, value: number): void {
@@ -421,7 +436,7 @@ export class World {
       weight: elite ? Math.max(def.weight, 0.8) : def.weight,
       facing: 0, anim: this.rng.next() * 6, flash: 0, spawnT: boss ? 1.6 : 0.6, state: 'walk', stateT: 0, dirX: 0, dirZ: 0,
       attackT: this.rng.range(0.8, 2.4),
-      burnT: 0, burnDps: 0, poisonT: 0, poisonDps: 0, chillT: 0, chillStacks: 0, frozenT: 0, stunT: 0, reactT: 0, orbitT: 0, dotT: 0, dead: false,
+      burnT: 0, burnDps: 0, burnWeapon: null, poisonT: 0, poisonDps: 0, poisonWeapon: null, chillT: 0, chillStacks: 0, frozenT: 0, stunT: 0, reactT: 0, orbitT: 0, dotT: 0, dead: false,
     };
     this.enemies.push(e);
     return e;
@@ -435,8 +450,8 @@ export class World {
     });
   }
 
-  addHazard(x: number, z: number, r: number, delay: number, damage: number): void {
-    this.hazards.push({ x, y: heightAt(x, z), z, r, t: 0, delay, damage });
+  addHazard(x: number, z: number, r: number, delay: number, damage: number, owner: Enemy | null = null): void {
+    this.hazards.push({ owner, x, y: heightAt(x, z), z, r, t: 0, delay, damage });
   }
 
   private updateBullets(dt: number): void {
@@ -469,6 +484,8 @@ export class World {
     for (let i = this.hazards.length - 1; i >= 0; i--) {
       const h = this.hazards[i]!;
       h.t += dt;
+      // Darbeyi hazırlayan ölür ya da donarsa saldırı iptal
+      if (h.owner && (h.owner.dead || h.owner.frozenT > 0)) { this.hazards.splice(i, 1); continue; }
       if (h.t < h.delay) continue;
       this.hazards.splice(i, 1);
       this.events.push({ t: 'slam', x: h.x, y: h.y, z: h.z, r: h.r });
@@ -494,7 +511,7 @@ export class World {
       k.dead = true;
       this.events.push({ t: 'pickup', kind: k.kind, x: p.x, y: p.y, z: p.z });
       if (k.kind === 'xp') this.gainXp(k.value);
-      else if (k.kind === 'gold') this.gold += Math.max(1, Math.round(k.value * this.derived.goldGain));
+      else if (k.kind === 'gold') this.gainGold(k.value);
       else if (k.kind === 'heal') this.heal(k.value);
       else if (k.kind === 'chest') this.pendingChests++;
       else for (const o of this.pickups) if (o.kind !== 'chest') o.pulled = true;
