@@ -5,6 +5,7 @@ import type { WeaponId, WeaponLevel } from '../data/weapons.ts';
 import { META, META_IDS, PLAYER_BASE, STATS, STAT_IDS, metaCost } from '../data/stats.ts';
 import type { MetaId, StatId } from '../data/stats.ts';
 import type { SaveData, Settings } from '../core/save.ts';
+import type { PadFrame } from '../core/gamepad.ts';
 import type { Strings } from '../i18n/strings.ts';
 import { icon } from './icons.ts';
 import { clock, pips } from './hud.ts';
@@ -42,7 +43,8 @@ export class Screens {
   private open(name: string, cls: string, html: string, handlers: Record<string, (el: HTMLElement) => void>, keys: ((key: string) => void) | null = null): void {
     this.current = name;
     this.keys = keys;
-    this.root.className = cls;
+    const padUsed = this.root.classList.contains('pad');
+    this.root.className = cls + (padUsed ? ' pad' : '');
     this.root.innerHTML = html;
     this.root.hidden = false;
     this.root.scrollTop = 0;
@@ -50,6 +52,23 @@ export class Screens {
     // Klavyeyle de kullanılabilsin; kart ekranında yanlışlıkla Boşluk basılıp seçilmesin diye odak verilmez
     if (name !== 'cards' && name !== 'chest') this.root.querySelector<HTMLElement>('button.primary, button')?.focus();
   }
+  press(key: string): void { this.keys?.(key); }
+
+  /** Oyun koluyla menü: sol/sağ gezer, A seçer, B geri, Y kartları değiştirir */
+  pad(p: PadFrame): void {
+    if (this.root.hidden) return;
+    const items = [...this.root.querySelectorAll<HTMLElement>('button:not(:disabled), select, input')];
+    const at = items.indexOf(document.activeElement as HTMLElement);
+    if (p.left || p.right) {
+      this.root.classList.add('pad');
+      const next = at < 0 ? 0 : (at + (p.right ? 1 : -1) + items.length) % items.length;
+      items[next]?.focus();
+      this.act.sound('hover');
+    } else if (p.confirm) items[at]?.click();
+    else if (p.back) this.press('Escape');
+    else if (p.reroll) this.press('r');
+  }
+
   close(): void { this.root.hidden = true; this.root.innerHTML = ''; this.keys = null; this.current = 'none'; }
 
   home(): void {

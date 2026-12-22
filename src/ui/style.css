@@ -70,6 +70,8 @@ button:hover:not(:disabled) { background: #3a2c26; }
 button:focus-visible { outline: 3px solid var(--gold); outline-offset: -4px; }
 button.primary { background: var(--accent); border-color: var(--accent); color: #1c0d04; }
 button.primary:hover:not(:disabled) { background: #ff9450; }
+/* Kolla gezerken tarayıcı odak çizgisini kendiliğinden göstermeyebilir */
+.pad button:focus, .pad select:focus, .pad input:focus { outline: 3px solid var(--gold); outline-offset: -4px; }
 button:disabled { opacity: .45; cursor: default; }
 .home nav button { text-align: left; font-size: 20px; }
 .row { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; align-items: center; }

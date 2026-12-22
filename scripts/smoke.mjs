@@ -73,6 +73,25 @@ async function menus() {
   await page.evaluate(() => { const g = window.__kt; while (g.mode === 'choice') document.querySelector('.card').click(); g.world.pendingChests++; g.run(0.05); });
   await page.waitForTimeout(500);
   await shot(page, '09-sandik');
+  await page.evaluate(() => { const g = window.__kt; while (g.mode === 'choice') (document.querySelector('.card:not(:disabled)') ?? document.querySelector('[data-act=done]')).click(); });
+  // Sahte oyun kolu: yürü, atıl, duraklat, kart seç
+  const pad = await page.evaluate(() => {
+    const g = window.__kt, w = g.world, p = { connected: true, mapping: 'standard', axes: [0, 0, 0, 0], buttons: Array.from({ length: 17 }, () => ({ pressed: false, value: 0 })) };
+    navigator.getGamepads = () => [p];
+    const tap = (i) => { p.buttons[i] = { pressed: true, value: 1 }; g.run(0.02); p.buttons[i] = { pressed: false, value: 0 }; g.run(0.02); };
+    g.run(0.02);
+    w.enemies.length = 0; w.player.dashCharges = 1;
+    const z = w.player.z, yaw = g.view.yaw, r = {};
+    p.axes[1] = -1; g.run(0.6); r.walk = z - w.player.z > 3; p.axes[1] = 0;
+    p.axes[2] = 1; g.run(0.3); r.look = g.view.yaw !== yaw; p.axes[2] = 0;
+    w.player.dashCharges = 1; tap(1); r.dash = w.player.dashCharges === 0;
+    tap(9); r.pause = g.mode === 'paused'; tap(9); r.resume = g.mode === 'playing';
+    const level = w.weapons.length + Object.values(w.stats).reduce((a, b) => a + b, 0) + w.weapons.reduce((a, s) => a + s.level, 0);
+    w.gainXp(w.xpNeed - w.xp); g.run(0.05); r.cards = g.mode === 'choice';
+    tap(15); tap(0); r.pick = g.mode === 'playing' && w.player.grounded && level < w.weapons.length + Object.values(w.stats).reduce((a, b) => a + b, 0) + w.weapons.reduce((a, s) => a + s.level, 0);
+    return r;
+  });
+  check(Object.values(pad).every(Boolean), `oyun kolu: ${JSON.stringify(pad)}`);
   await page.close();
 }
 

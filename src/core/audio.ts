@@ -10,7 +10,7 @@ export type MusicId = 'menu' | 'battle' | 'boss' | 'none';
 /** İki çalma arasındaki en kısa süre (ms) */
 const MIN_GAP: Record<SfxId, number> = {
   shoot: 60, arrow: 55, throw: 70, fire: 90, explosion: 110, ice: 90, shatter: 80, lightning: 90, poison: 160, vortex: 350,
-  swing: 90, hit: 45, crit: 70, kill: 50, hurt: 150, dash: 100, jump: 120, xp: 40, gold: 60, heal: 150, levelUp: 400,
+  swing: 90, hit: 75, crit: 70, kill: 70, hurt: 150, dash: 100, jump: 120, xp: 40, gold: 60, heal: 150, levelUp: 400,
   select: 50, hover: 40, chest: 300, elite: 500, bossHorn: 1500, enemyShot: 90, victory: 2000, defeat: 2000,
 };
 
@@ -121,7 +121,8 @@ const notes = (v: Voice, t: number, list: readonly number[], gap: number, dur: n
 
 const SFX: Record<SfxId, Recipe> = {
   shoot: (v, t, p) => {
-    v.tone({ at: t, dur: 0.12, gain: 0.12, type: 'triangle', freq: 560 * p, freqEnd: 170 * p });
+    v.tone({ at: t, dur: 0.16, gain: 0.15, type: 'triangle', freq: 260 * p, freqEnd: 130 * p });
+    v.tone({ at: t, dur: 0.05, gain: 0.1, type: 'square', freq: 95 * p, filter: 'lowpass', cutoff: 600 });
     v.noise({ at: t, dur: 0.07, gain: 0.1, filter: 'bandpass', cutoff: 1800 * p, q: 1.2 });
   },
   arrow: (v, t, p) => {
@@ -136,17 +137,17 @@ const SFX: Record<SfxId, Recipe> = {
     v.tone({ at: t, dur: 0.28, gain: 0.08, type: 'sawtooth', freq: 150 * p, freqEnd: 70, filter: 'lowpass', cutoff: 500 });
   },
   explosion: (v, t, p) => {
-    v.noise({ at: t, dur: 0.75, gain: 0.5, filter: 'lowpass', cutoff: 2200 * p, cutoffEnd: 90 });
+    v.noise({ at: t, dur: 0.75, gain: 0.4, filter: 'lowpass', cutoff: 1700 * p, cutoffEnd: 90 });
     v.tone({ at: t, dur: 0.6, gain: 0.45, freq: 115 * p, freqEnd: 32 });
-    v.noise({ at: t, dur: 0.08, gain: 0.2, filter: 'highpass', cutoff: 1600 });
+    v.noise({ at: t, dur: 0.08, gain: 0.1, filter: 'highpass', cutoff: 1600 });
   },
   ice: (v, t, p) => {
-    for (let i = 0; i < 4; i++) v.tone({ at: t + i * 0.035, dur: 0.22, gain: 0.055, freq: (1750 + i * 520 + rand(-80, 80)) * p });
-    v.noise({ at: t, dur: 0.25, gain: 0.07, filter: 'highpass', cutoff: 5200 });
+    for (let i = 0; i < 4; i++) v.tone({ at: t + i * 0.035, dur: 0.22, gain: 0.055, freq: (1050 + i * 310 + rand(-50, 50)) * p });
+    v.noise({ at: t, dur: 0.3, gain: 0.08, attack: 0.03, filter: 'bandpass', cutoff: 2600, q: 0.7 });
   },
   shatter: (v, t, p) => {
-    v.noise({ at: t, dur: 0.22, gain: 0.22, filter: 'highpass', cutoff: 2800 * p });
-    for (let i = 0; i < 4; i++) v.tone({ at: t + rand(0, 0.08), dur: 0.09, gain: 0.06, type: 'triangle', freq: rand(2000, 4800) * p });
+    v.noise({ at: t, dur: 0.22, gain: 0.24, filter: 'bandpass', cutoff: 2300 * p, q: 0.7 });
+    for (let i = 0; i < 4; i++) v.tone({ at: t + rand(0, 0.08), dur: 0.09, gain: 0.06, type: 'triangle', freq: rand(1200, 2600) * p });
   },
   lightning: (v, t, p) => {
     v.noise({ at: t, dur: 0.09, gain: 0.34, filter: 'highpass', cutoff: 2400 * p });
@@ -174,8 +175,8 @@ const SFX: Record<SfxId, Recipe> = {
   },
   crit: (v, t, p) => {
     v.noise({ at: t, dur: 0.08, gain: 0.24, filter: 'lowpass', cutoff: 2600 * p });
-    v.tone({ at: t, dur: 0.18, gain: 0.1, type: 'triangle', freq: 1320 * p });
-    v.tone({ at: t, dur: 0.14, gain: 0.07, type: 'triangle', freq: 1975 * p });
+    v.tone({ at: t, dur: 0.18, gain: 0.08, type: 'triangle', freq: 740 * p });
+    v.tone({ at: t, dur: 0.12, gain: 0.04, type: 'triangle', freq: 1110 * p });
     v.tone({ at: t, dur: 0.09, gain: 0.14, freq: 190 * p, freqEnd: 60 });
   },
   kill: (v, t, p) => {
@@ -183,15 +184,18 @@ const SFX: Record<SfxId, Recipe> = {
     v.tone({ at: t, dur: 0.12, gain: 0.16, freq: 160 * p, freqEnd: 45 });
   },
   hurt: (v, t, p) => {
-    v.tone({ at: t, dur: 0.28, gain: 0.22, type: 'sawtooth', freq: 230 * p, freqEnd: 75, filter: 'lowpass', cutoff: 900 });
-    v.noise({ at: t, dur: 0.12, gain: 0.22, filter: 'lowpass', cutoff: 1100 });
+    // Zırha inen tok darbe
+    v.tone({ at: t, dur: 0.26, gain: 0.42, freq: 150 * p, freqEnd: 48 });
+    v.noise({ at: t, dur: 0.16, gain: 0.34, filter: 'lowpass', cutoff: 900, cutoffEnd: 220 });
+    v.noise({ at: t + 0.01, dur: 0.1, gain: 0.08, filter: 'bandpass', cutoff: 1900, q: 3 });
   },
   dash: (v, t, p) => {
     v.noise({ at: t, dur: 0.24, gain: 0.45, attack: 0.05, filter: 'bandpass', cutoff: 380 * p, cutoffEnd: 2800 * p, q: 1.6 });
   },
   jump: (v, t, p) => {
-    v.tone({ at: t, dur: 0.15, gain: 0.09, type: 'triangle', freq: 200 * p, freqEnd: 430 * p });
-    v.noise({ at: t, dur: 0.08, gain: 0.05, filter: 'lowpass', cutoff: 900 });
+    // Pelerin hışırtısı
+    v.noise({ at: t, dur: 0.2, gain: 0.24, attack: 0.05, filter: 'bandpass', cutoff: 500 * p, cutoffEnd: 1300 * p, q: 1 });
+    v.tone({ at: t, dur: 0.07, gain: 0.12, freq: 110 * p, freqEnd: 60 });
   },
   xp: (v, t, _p, step) => {
     const f = midi(81 + step * 0.75);
@@ -214,7 +218,7 @@ const SFX: Record<SfxId, Recipe> = {
     v.noise({ at: t, dur: 0.03, gain: 0.08, filter: 'bandpass', cutoff: 2500 });
   },
   hover: (v, t, p) => {
-    v.tone({ at: t, dur: 0.05, gain: 0.045, freq: 880 * p });
+    v.tone({ at: t, dur: 0.07, gain: 0.09, type: 'triangle', freq: 520 * p });
   },
   chest: (v, t, p) => {
     // Menteşe gıcırtısı ve ardından hazine çıngırtısı
@@ -236,7 +240,9 @@ const SFX: Record<SfxId, Recipe> = {
     }
   },
   enemyShot: (v, t, p) => {
-    v.tone({ at: t, dur: 0.14, gain: 0.08, type: 'square', freq: 430 * p, freqEnd: 190 * p, filter: 'lowpass', cutoff: 1500 });
+    // Yay kirişi ve kısa rüzgâr
+    v.tone({ at: t, dur: 0.12, gain: 0.1, type: 'triangle', freq: 185 * p, freqEnd: 120 * p });
+    v.noise({ at: t, dur: 0.18, gain: 0.14, attack: 0.04, filter: 'bandpass', cutoff: 1500 * p, cutoffEnd: 600, q: 2 });
   },
   victory: (v, t) => {
     notes(v, t, [62, 66, 69], 0.16, 0.4, 0.12, 'triangle');
@@ -401,7 +407,9 @@ export class GameAudio {
       this.lastPlayed.set(id, ms);
 
       const out = ctx.createGain();
-      out.gain.value = 0.2 + 0.8 * level;
+      // Kalabalıkta sıradan efektler kısılır: müzik ve önemli sesler ezilmesin, kulak yorulmasın
+      const crowd = PRIORITY.has(id) ? 1 : 1 / (1 + this.voices * 0.07);
+      out.gain.value = (0.2 + 0.8 * level) * crowd;
       out.connect(this.sfxGain);
       const voice = new Voice(ctx, this.noiseBuffer, out, () => {
         out.disconnect();

@@ -9,6 +9,8 @@ import { View } from './view/view.ts';
 import { Hud } from './ui/hud.ts';
 import { Screens } from './ui/screens.ts';
 import { Input } from './core/input.ts';
+import { GamepadReader } from './core/gamepad.ts';
+import type { PadFrame } from './core/gamepad.ts';
 import { GameAudio } from './core/audio.ts';
 import type { SfxId } from './core/audio.ts';
 import { loadSave, writeSave } from './core/save.ts';
@@ -23,6 +25,8 @@ const strings = (): (typeof STRINGS)['tr'] => STRINGS[save.settings.lang];
 const audio = new GameAudio();
 const view = new View(canvas, $<HTMLCanvasElement>('overlay'));
 const input = new Input(canvas);
+const padReader = new GamepadReader();
+let pad: PadFrame = padReader.read([]);
 const hud = new Hud($('hud'), $('hurt'), strings());
 
 let mode: Mode = 'menu';
@@ -162,13 +166,14 @@ function announce(ev: GameEvent): void {
   else if (ev.t === 'blessing') hud.toast(s.blessing[ev.id][0], s.blessing[ev.id][1]);
 }
 
-function readInput(): PlayerInput {
-  const look = input.takeLook(), k = 0.0023 * save.settings.sensitivity;
-  view.look(look.dx * k, look.dy * k);
+function readInput(dt: number): PlayerInput {
+  const look = input.takeLook(), k = 0.0023 * save.settings.sensitivity, turn = 3 * dt * save.settings.sensitivity;
+  view.look(look.dx * k + pad.lookX * turn, look.dy * k + pad.lookY * turn * 0.6);
   const f = view.forward();
   if (botPlays) return botInput(world);
-  const m = input.move();
-  return { moveX: f.x * m.y - f.z * m.x, moveZ: f.z * m.y + f.x * m.x, aimX: f.x, aimZ: f.z, jump: input.takeJump(), dash: input.takeDash() };
+  const m = input.move(), mx = m.x + pad.moveX, my = m.y + pad.moveY;
+  const jump = input.takeJump(), dash = input.takeDash();
+  return { moveX: f.x * my - f.z * mx, moveZ: f.z * my + f.x * mx, aimX: f.x, aimZ: f.z, jump: jump || pad.jump, dash: dash || pad.dash };
 }
 
 function drainEvents(): void {
@@ -179,9 +184,21 @@ function drainEvents(): void {
 let last = performance.now();
 let slowT = 0;
 
+/** Oyun kolu: savaşta duraklatır, menülerde düğmeler arasında gezer */
+function pollPad(): void {
+  pad = padReader.read(navigator.getGamepads?.() ?? []);
+  if (!pad.active) return;
+  if (mode === 'playing') { if (pad.pause) { pause(); pad = { ...pad, jump: false, dash: false }; } return; }
+  if (mode === 'paused' && (pad.pause || pad.back)) screens.press('Escape');
+  else screens.pad(pad);
+  // Menüde basılan düğme oyuna dönünce zıplama ya da atılma saymasın
+  pad = { ...pad, jump: false, dash: false };
+}
+
 function advance(dt: number): void {
+  pollPad();
   if (mode === 'playing') {
-    const cmd = readInput();
+    const cmd = readInput(dt);
     // Büyük kare atlamalarında simülasyon küçük adımlarla ilerler
     const n = Math.max(1, Math.ceil(dt * 55));
     for (let i = 0; i < n; i++) { world.step(dt / n, i === 0 ? cmd : { ...cmd, jump: false, dash: false }); }

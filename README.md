@@ -13,6 +13,7 @@ Karanlık ortaçağda geçen, tarayıcıda çalışan 3D mermi cehennemi ve haya
 | Boşluk | Zıpla, mermilerin üstünden geç |
 | 1 2 3, R | Kart seç, kartları değiştir |
 | Esc | Duraklat |
+| Oyun kolu | Sol çubuk yürü, sağ çubuk bak, A zıpla / seç, B ya da RB atıl, Y kart değiştir, Start duraklat |
 
 ## Klasörler
 | Yer | İçinde |
