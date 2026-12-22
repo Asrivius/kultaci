@@ -138,7 +138,7 @@ export type Choice =
 
 export type GameEvent =
   | { t: 'damage'; x: number; y: number; z: number; amount: number; crit: boolean; element: Element }
-  | { t: 'kill'; x: number; y: number; z: number; type: EnemyId; elite: boolean }
+  | { t: 'kill'; x: number; y: number; z: number; facing: number; type: EnemyId; elite: boolean }
   | { t: 'fire'; weapon: WeaponId; x: number; y: number; z: number }
   | { t: 'explosion'; x: number; y: number; z: number; r: number; element: Element }
   | { t: 'lightning'; points: { x: number; y: number; z: number }[] }

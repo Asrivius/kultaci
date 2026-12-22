@@ -371,7 +371,7 @@ export class World {
   private killEnemy(e: Enemy): void {
     e.dead = true;
     this.kills++;
-    this.events.push({ t: 'kill', x: e.x, y: e.y, z: e.z, type: e.type, elite: e.elite });
+    this.events.push({ t: 'kill', x: e.x, y: e.y, z: e.z, facing: e.facing, type: e.type, elite: e.elite });
     if (e.type === 'boss') {
       this.boss = null;
       this.gold += Math.round(250 * this.derived.goldGain);
