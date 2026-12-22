@@ -45,7 +45,7 @@ export const WEAPONS: Record<WeaponId, WeaponDef> = {
   },
   frostRing: {
     id: 'frostRing', group: 'element', element: 'ice', range: 9,
-    levels: rows([14, 2.8, 1, 6, 16, 0, 2], [20, 2.6, 1, 6.8, 16, 0, 2.2], [26, 2.4, 1, 7.6, 17, 0, 2.5], [34, 2.1, 1, 8.4, 18, 0, 2.8], [44, 1.8, 1, 9.6, 20, 0, 3.2]),
+    levels: rows([24, 2.5, 1, 6.4, 16, 0, 2], [34, 2.3, 1, 7.2, 16, 0, 2.2], [46, 2.1, 1, 8, 17, 0, 2.5], [62, 1.9, 1, 9, 18, 0, 2.8], [84, 1.6, 1, 10.4, 20, 0, 3.2]),
   },
   chainLightning: {
     id: 'chainLightning', group: 'element', element: 'lightning', range: 20,
@@ -53,7 +53,7 @@ export const WEAPONS: Record<WeaponId, WeaponDef> = {
   },
   poisonCloud: {
     id: 'poisonCloud', group: 'element', element: 'poison', range: 18,
-    levels: rows([9, 3.4, 1, 3.2, 14, 0, 4], [12, 3.2, 1, 3.7, 14, 0, 4.5], [14, 3, 2, 4, 14, 0, 5], [18, 2.8, 2, 4.5, 14, 0, 5.5], [23, 2.5, 3, 5, 14, 0, 6]),
+    levels: rows([8, 3.4, 1, 3.2, 14, 0, 4], [10, 3.2, 1, 3.6, 14, 0, 4.5], [11, 3, 2, 3.8, 14, 0, 4.5], [14, 2.9, 2, 4.2, 14, 0, 5], [16, 2.7, 3, 4.5, 14, 0, 5]),
   },
   darkVortex: {
     id: 'darkVortex', group: 'element', element: 'shadow', range: 18,
@@ -66,11 +66,11 @@ export const WEAPONS: Record<WeaponId, WeaponDef> = {
   },
   scatterbow: {
     id: 'scatterbow', group: 'ranged', element: 'physical', range: 13,
-    levels: rows([11, 1.35, 6, 0.4, 32, 0, 0], [14, 1.3, 7, 0.4, 32, 0, 0], [17, 1.2, 8, 0.4, 34, 1, 0], [21, 1.1, 9, 0.4, 34, 1, 0], [26, 0.95, 11, 0.4, 36, 1, 0]),
+    levels: rows([12, 1.3, 6, 0.4, 32, 0, 0], [15, 1.25, 7, 0.4, 32, 0, 0], [19, 1.15, 8, 0.4, 34, 1, 0], [24, 1.05, 9, 0.4, 34, 1, 0], [30, 0.9, 11, 0.4, 36, 2, 0]),
   },
   repeater: {
     id: 'repeater', group: 'ranged', element: 'physical', range: 22,
-    levels: rows([7, 0.2, 1, 0.35, 40, 0, 0], [9, 0.18, 1, 0.35, 40, 0, 0], [11, 0.16, 1, 0.35, 42, 0, 0], [14, 0.14, 1, 0.35, 44, 1, 0], [17, 0.11, 1, 0.35, 46, 1, 0]),
+    levels: rows([8, 0.2, 1, 0.35, 40, 0, 0], [10, 0.18, 1, 0.35, 40, 0, 0], [13, 0.16, 1, 0.35, 42, 1, 0], [16, 0.14, 1, 0.35, 44, 1, 0], [20, 0.11, 1, 0.35, 46, 2, 0]),
   },
   longbow: {
     id: 'longbow', group: 'ranged', element: 'physical', range: 45,
@@ -87,7 +87,7 @@ export const WEAPONS: Record<WeaponId, WeaponDef> = {
   },
   orbitSwords: {
     id: 'orbitSwords', group: 'blade', element: 'physical', range: 4,
-    levels: rows([14, 0.4, 2, 3.2, 3.2, 0, 0], [18, 0.4, 3, 3.4, 3.4, 0, 0], [23, 0.38, 4, 3.7, 3.6, 0, 0], [29, 0.36, 5, 4, 3.8, 0, 0], [37, 0.33, 6, 4.4, 4.2, 0, 0]),
+    levels: rows([24, 0.36, 2, 3.6, 3.4, 0, 0], [32, 0.34, 3, 4, 3.6, 0, 0], [42, 0.32, 4, 4.4, 3.8, 0, 0], [54, 0.3, 5, 4.9, 4, 0, 0], [72, 0.26, 6, 5.5, 4.4, 0, 0]),
   },
   axe: {
     id: 'axe', group: 'blade', element: 'physical', range: 12,
@@ -95,11 +95,11 @@ export const WEAPONS: Record<WeaponId, WeaponDef> = {
   },
   boomerang: {
     id: 'boomerang', group: 'blade', element: 'physical', range: 15,
-    levels: rows([20, 1.5, 1, 0.8, 24, 99, 0], [26, 1.4, 1, 0.9, 25, 99, 0], [31, 1.3, 2, 0.9, 26, 99, 0], [39, 1.2, 2, 1, 27, 99, 0], [48, 1.05, 3, 1.1, 28, 99, 0]),
+    levels: rows([24, 1.4, 1, 0.9, 24, 99, 0], [32, 1.3, 1, 1, 25, 99, 0], [38, 1.2, 2, 1, 26, 99, 0], [48, 1.1, 2, 1.1, 27, 99, 0], [60, 0.95, 3, 1.2, 28, 99, 0]),
   },
   scythe: {
     id: 'scythe', group: 'blade', element: 'physical', range: 5.5,
-    levels: rows([32, 1.45, 1, 4.6, 0, 0, 0.8], [42, 1.4, 1, 5, 0, 0, 1], [54, 1.3, 1, 5.5, 0, 0, 1.2], [70, 1.2, 1, 6, 0, 0, 1.4], [90, 1.05, 2, 6.8, 0, 0, 1.6]),
+    levels: rows([42, 1.3, 1, 5, 0, 0, 1], [56, 1.25, 1, 5.5, 0, 0, 1.2], [74, 1.15, 1, 6, 0, 0, 1.4], [98, 1.05, 1, 6.6, 0, 0, 1.7], [130, 0.9, 2, 7.5, 0, 0, 2]),
   },
 };
 

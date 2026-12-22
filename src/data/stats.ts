@@ -35,7 +35,7 @@ export const PLAYER_BASE = {
   /** Dash bittikten sonra da kısa bir süre hasar almaz */
   dashInvuln: 0.34,
   hitInvuln: 0.45,
-  jump: 9.5,
+  jump: 10.5,
   gravity: 26,
   magnet: 3.4,
   crit: 0.05,
